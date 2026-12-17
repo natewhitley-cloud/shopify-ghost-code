@@ -829,7 +829,11 @@ describe("gc-tib.20: the way back to a clean copy's result", () => {
 // ---------------------------------------------------------------------------
 
 describe("gc-tib.22: the trial on the select page", () => {
-  const ENDS = new Date("2026-11-18T00:00:00Z");
+  // Relative to now: the loader compares against the real clock, so a fixed
+  // date turns these tests red once it passes (it did on 2026-11-18).
+  const ENDS = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+  // Render-only tests format a known date; they never compare it to now.
+  const SHOWN_ENDS = new Date("2026-11-18T00:00:00Z");
 
   it("paid shop: no trial data", async () => {
     const res = (await run()) as CleanCopySelectData;
@@ -885,14 +889,20 @@ describe("gc-tib.22: the trial on the select page", () => {
   });
 
   it("renders the trial banner, and the over-selection note only when over", () => {
-    const html = render({ ...DATA, trial: { used: 2, limit: 5, endsAt: ENDS.toISOString() } });
+    const html = render({
+      ...DATA,
+      trial: { used: 2, limit: 5, endsAt: SHOWN_ENDS.toISOString() },
+    });
     expect(html).toContain("2 of 5 used");
     expect(html).toContain("November 18");
     expect(html).not.toContain("Select 3 or fewer");
   });
 
   it("all used: a warning banner naming the unlock date", () => {
-    const html = render({ ...DATA, trial: { used: 5, limit: 5, endsAt: ENDS.toISOString() } });
+    const html = render({
+      ...DATA,
+      trial: { used: 5, limit: 5, endsAt: SHOWN_ENDS.toISOString() },
+    });
     expect(html).toContain("used all 5 free trial removals");
     expect(html).toContain("November 18");
   });
